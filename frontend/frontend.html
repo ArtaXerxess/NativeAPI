@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>C++ backend</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('hello_world_button').addEventListener('click', async () => {
+                try {
+                    const response = await fetch('http://localhost:8080');
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const data = await response.json();
+                    document.getElementById(`hello_world_button`).innerText = data.message;
+                } catch (error) {
+                    console.error('Error fetching the API:', error);
+                    alert('Failed to fetch the API. Check console for details.');
+                }
+            });
+
+        });
+    </script>
+
+    <div class="container my-5">
+        <div class="p-5 text-center bg-body-tertiary rounded-3">
+            <h1 class="text-body-emphasis">AN API Written in C++???</h1> <p class="lead">
+                This is a tiny doc notes on <code>C++ REST SDK</code> aka <code>Casablanca</code>.
+            </p>
+            <button class="btn btn-primary" id="hello_world_button">Say Hi C++!</button>
+
+            <div style="text-align:left">
+                <h3>Installations : </h3>
+                <div class="container">
+                    <p>VS2022 with "Desktop Dev with C++" module</p>
+                    <p>VCKPG, clone it , and bootstrap it.</p>
+                    <p>>vcpkg install cpprestsdk:x64-windows</p>
+                </div>
+                <h3>Step 1 : Create a Console Project</h3>
+                <div class="container">
+                    <p>File -> New -> Project -> Console App</p>
+                    <p>Project Name : cpprestapi</p>
+                    <p>Location : D:\path to dir \cpprestapi</p>
+                </div>
+                <h3>Step 2 : Write Code</h3>
+                <div class="container">
+<pre><code class="language-cpp">
+#include &lt;cpprest/http_listener.h&gt;
+#include &lt;cpprest/json.h&gt;
+#include &lt;iostream&gt;
+
+using namespace web;
+using namespace web::http;
+using namespace web::http::experimental::listener;
+using namespace web::json;
+
+int main()
+{
+    // listen on http://localhost:8080
+    uri_builder uri(U("http://localhost:8080"));
+    auto addr = uri.to_uri().to_string();
+    http_listener listener(addr);
+
+    // handle GET /
+    listener.support(methods::GET, [](http_request request)
+    {
+        if (request.relative_uri().path() == U("/"))
+        {
+            json::value response;
+            response[U("message")] = json::value::string(U("Hello World from C++ REST API!"));
+
+            http_response resp(status_codes::OK);
+            resp.headers().add(U("Access-Control-Allow-Origin"), U("*")); // CORS header
+            resp.set_body(response);
+
+            request.reply(resp);
+        }
+        else
+        {
+            request.reply(status_codes::NotFound, U("Not Found"));
+        }
+    });
+
+    try
+    {
+        listener.open().wait();
+        std::wcout &lt;&lt; L"Listening at " &lt;&lt; addr &lt;&lt; std::endl;
+        std::wcout &lt;&lt; L"Press Enter to Stop" &lt;&lt; std::endl;
+        std::string line;
+        std::getline(std::cin, line); // press Enter to stop
+        listener.close().wait();
+    }
+    catch (std::exception&amp; e)
+    {
+        std::cerr &lt;&lt; "Error: " &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+
+    return 0;
+}
+    </code></pre>
+                </div>
+            </div>
+        
+        
+        
+        
+        </div>
+    </div>
+
+
+
+</body>
+</html>

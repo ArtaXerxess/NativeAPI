@@ -1,0 +1,15 @@
+### Test GET endpoint
+GET http://localhost:8080/
+Accept: application/json
+
+
+### Test POST endpoint
+POST http://localhost:8080/data
+Content-Type: application/json
+{
+  "name": "harshu"
+}
+
+###
+GET http://localhost:8080/ping
+Accept: application/json
